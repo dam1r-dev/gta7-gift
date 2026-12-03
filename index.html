@@ -59,6 +59,12 @@ html,body{height:100%;overflow:hidden;background:#12081f;font-family:'Russo One'
 @keyframes pop{0%{opacity:0;transform:scale(.6)}12%{opacity:1;transform:scale(1.06)}20%{transform:scale(1)}85%{opacity:1}100%{opacity:0}}
 #wasted{inset:0;display:grid;place-items:center;background:rgba(0,0,0,.45);color:#d6342c;font-size:clamp(50px,16vmin,160px);letter-spacing:.05em;opacity:0;transition:opacity .4s;text-shadow:0 5px 0 #000;z-index:25!important}
 #wasted.on{opacity:1}
+#artcard{inset:0;background:#000;opacity:0;z-index:22!important}
+#artcard img{width:100%;height:100%;object-fit:cover;object-position:62% 40%}
+#artcard div{position:absolute;left:0;right:0;bottom:6vh;text-align:center;font-size:clamp(16px,3.4vmin,28px);text-shadow:0 3px 10px #000;padding:0 12px}
+#artcard.on{animation:artfade 3.2s forwards}
+@keyframes artfade{0%{opacity:0}15%{opacity:1}85%{opacity:1}100%{opacity:0}}
+#newgame{margin-top:14px;background:none;border:2px solid #fff;color:#fff;border-radius:40px;padding:8px 24px;font:inherit;font-size:14px;cursor:pointer;background:rgba(0,0,0,.35)}
 #end h1{font-size:clamp(28px,8vmin,80px);line-height:1.05;text-shadow:0 4px 0 #5a0f5a,0 0 30px #ff2e88}
 #end p{margin-top:1.5vmin;font-size:clamp(14px,3vmin,24px);text-shadow:0 2px 10px #000}
 .cf{position:fixed;top:-10vh;font-size:28px;animation:fall linear forwards;z-index:45;pointer-events:none}
@@ -81,6 +87,7 @@ html,body{height:100%;overflow:hidden;background:#12081f;font-family:'Russo One'
     <div class="tag" id="tag"></div>
     <div class="cast"><div class="ph">😎<img id="castImg" alt=""></div><div><span id="castName"></span><small>ГЛАВНЫЙ ГЕРОЙ</small></div></div>
     <button id="start">ИГРАТЬ</button>
+    <button id="newgame" class="hidden">НОВАЯ ИГРА</button>
     <div class="keys" id="keys"></div>
   </div>
 </div>
@@ -94,6 +101,7 @@ html,body{height:100%;overflow:hidden;background:#12081f;font-family:'Russo One'
   <div id="prompt"></div>
   <div id="passed"></div>
   <div id="wasted">WASTED</div>
+  <div id="artcard"><img alt=""><div></div></div>
   <div id="joyzone"></div>
   <div id="jbase"></div><div id="jknob"></div>
   <button id="act">🚗</button>
@@ -194,6 +202,9 @@ function building(b,col,label){
   wx.fillStyle='rgba(255,255,255,.9)';wx.font='bold 17px "Russo One",Arial,sans-serif';wx.textAlign='center';wx.textBaseline='middle';
   wx.fillText(label,b.x+b.w/2,b.y+b.h/2,b.w-16);
 }
+const SPECIAL={'1,0':['#3ad1c4','💧 МАГАЗИН'],'4,1':['#5aa9ff','🔌 ТЕХНИКА'],'2,3':['#62a05a','⛏️ MINECRAFT'],'3,1':['#ff9a3c','🎉 ВЕЧЕРИНКА'],
+ '1,2':['#b085f5','📖 Религия и традиция'],'3,3':['#f2e9d8','♟️ ШАХМАТЫ'],'5,2':['#ff5b5b','🍟 Красный пакет'],'3,2':['#8f7bff','V-MAT'],
+ '0,1':['#ffb347','🏨 ШАМИЛЬ-ТАУЭР'],'2,1':['#ff7eb6','🍹 КОКТЕЙЛЬ-БАР'],'0,3':['#5aa9ff','🚤 ЯХТ-КЛУБ'],'5,0':['#3ad1c4','🏖️ ПЛЯЖ']};
 (function buildWorld(){
   wx.fillStyle='#2c2e3d';wx.fillRect(0,0,W,H);
   wx.strokeStyle='#f5d76e';wx.lineWidth=3;wx.setLineDash([22,22]);
@@ -207,6 +218,7 @@ function building(b,col,label){
     wx.strokeStyle='#a89fb8';wx.lineWidth=3;wx.strokeRect(bx+1.5,by+1.5,BLK-3,BLK-3);
     const x0=bx+35,y0=by+35,s=230;
     if(home)building({x:x0,y:y0,w:s,h:s},'#ff4fa0','🏠 ДОМ');
+    else if(SPECIAL[i+','+j])building({x:x0,y:y0,w:s,h:s},SPECIAL[i+','+j][0],SPECIAL[i+','+j][1]);
     else if((i*5+j*3)%7===2){
       wx.fillStyle='#62c98a';wx.fillRect(bx+22,by+22,BLK-44,BLK-44);wx.font='30px serif';
       for(let k=0;k<7;k++)wx.fillText(rnd()<.5?'🌳':'🌴',bx+45+rnd()*(BLK-90),by+45+rnd()*(BLK-90));
@@ -252,7 +264,7 @@ function moveCar(c,dt){c.x+=Math.cos(c.a)*c.v*dt;c.y+=Math.sin(c.a)*c.v*dt;if(pu
 
 /* ---------- состояние ---------- */
 const P={x:137,y:290,car:null,moving:false};
-const G={hold:0,m:0,stage:0,money:0,t:0,dead:0,pass:0,bump:0,started:false,done:false,last:{x:137,y:290}};
+const G={card:0,hold:0,m:0,stage:0,money:0,t:0,dead:0,pass:0,bump:0,started:false,done:false,last:{x:137,y:290}};
 const target=()=>G.stage===0?loc(...MISSIONS[G.m].pick):loc(...HOME);
 let subT;
 function say(t,ms=4800){const s=$('sub');s.textContent=t;s.classList.add('on');clearTimeout(subT);subT=setTimeout(()=>s.classList.remove('on'),ms);}
@@ -268,7 +280,18 @@ function missionPassed(){
   const M=MISSIONS[G.m];G.money+=M.reward;money();G.pass=3.2;G.last=loc(...HOME);
   banner('МИССИЯ ВЫПОЛНЕНА','+$'+M.reward.toLocaleString('en-US'));say(M.thanks,3600);jingle();
 }
-function nextMission(){G.m++;G.stage=0;if(G.m>=MISSIONS.length){finale();return;}startMission();}
+const ARTS=['s2','s3','s4'];
+const save=()=>{try{localStorage.setItem('gta7',JSON.stringify({m:G.m,money:G.money}));}catch(e){}};
+function showArt(){
+  const e=$('artcard');e.querySelector('img').src='assets/'+ARTS[(G.m-1)%ARTS.length]+'.webp';
+  e.querySelector('div').textContent='МИССИЯ '+(G.m+1)+'/'+MISSIONS.length+' · '+MISSIONS[G.m].title.toUpperCase();
+  e.classList.remove('on');void e.offsetWidth;e.classList.add('on');
+}
+function nextMission(){
+  G.m++;G.stage=0;
+  if(G.m>=MISSIONS.length){try{localStorage.removeItem('gta7');}catch(e){}finale();return;}
+  save();G.card=3.2;showArt();
+}
 function finale(){
   G.done=true;$('end').classList.remove('hidden');jingle();
   const em=['🎉','🎊','⭐','🎈','💰','🎂'];
@@ -318,6 +341,7 @@ function driveCar(c,i,dt){
 let promptCache='',goalCache='';
 function update(dt){
   G.t+=dt;if(G.bump>0)G.bump-=dt;
+  if(G.card>0){G.card-=dt;if(G.card<=0)startMission();return;}
   for(const c of traffic){c.x+=c.dx*c.s*dt;c.y+=c.dy*c.s*dt;if(c.x>W+60)c.x=-60;if(c.x<-60)c.x=W+60;if(c.y>H+60)c.y=-60;if(c.y<-60)c.y=H+60;}
   for(const c of cars)if(c!==P.car&&c.v){c.v*=Math.pow(.05,dt);if(Math.abs(c.v)<2)c.v=0;moveCar(c,dt);}
   if(G.dead>0){G.dead-=dt;if(G.dead<=0){$('wasted').classList.remove('on');P.x=G.last.x;P.y=G.last.y;}return;}
@@ -407,6 +431,9 @@ let last=performance.now();
 function loop(now){const dt=Math.min(.05,(now-last)/1000);last=now;if(G.started){update(dt);render();}requestAnimationFrame(loop);}
 requestAnimationFrame(loop);
 
+try{const sv=JSON.parse(localStorage.getItem('gta7')||'null');
+  if(sv&&sv.m>0&&sv.m<MISSIONS.length){G.m=sv.m;G.money=sv.money|0;$('start').textContent='ПРОДОЛЖИТЬ · МИССИЯ '+(sv.m+1);$('newgame').classList.remove('hidden');}}catch(e){}
+$('newgame').onclick=()=>{try{localStorage.removeItem('gta7');}catch(e){}location.reload();};
 $('start').onclick=()=>{
   $('title').classList.add('hidden');$('hud').classList.remove('hidden');G.started=true;money();startMission();
 };
