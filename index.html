@@ -133,14 +133,14 @@ const MISSIONS=[
   ask:"Старший брат: Телефон на 1%! Срочно нужна зарядка. Магазин техники на востоке!",
   got:"Зарядка у тебя 🔌 Вези брату, пока телефон не умер!",
   thanks:"Старший брат: Успел! Телефон жив. Респект 🔋"},
- {title:"Голодный босс",emoji:"🍕",pickLabel:"Пиццерия",pick:[2,3],reward:2000,
-  ask:"Старший брат: Теперь я проголодался. Привези пиццу, только не уронь!",
-  got:"Пицца горячая 🍕 Не тормози, остынет!",
-  thanks:"Старший брат: Пицца огонь! Ты лучший курьер города 🍕"},
- {title:"Особенный день",emoji:"🎂",pickLabel:"Кондитерская",pick:[0,4],reward:5000,
-  ask:"Старший брат: Последнее дело. Забери торт — сегодня особенный день!",
-  got:"Торт на борту 🎂 Осторожно на поворотах!",
-  thanks:"Старший брат: Все тебя ждут. С днём рождения! 🎉"}
+ {title:"Майнкрафт",emoji:"🎮",pickLabel:"Minecraft",pick:[2,3],reward:2500,stay:true,secs:5,
+  goal:"Иди поиграть в Minecraft",doing:"Играешь в Minecraft",
+  ask:"Старший брат: Ты уже столько сделал. Иди отдохни — поиграй в Майнкрафт!",
+  thanks:"Старший брат: Построил дом лучше, чем в жизни 🎮"},
+ {title:"Особенный день",emoji:"🎂",pickLabel:"Вечеринка",pick:[3,1],reward:5000,stay:true,secs:4,
+  goal:"Иди на вечеринку и съешь торт",doing:"Ешь торт",
+  ask:"Старший брат: Последняя миссия! Все ждут тебя на вечеринке. Съешь торт!",
+  thanks:"Старший брат: С днём рождения! 🎉"}
 ];
 /* ========================================================== */
 
@@ -253,7 +253,7 @@ function moveCar(c,dt){c.x+=Math.cos(c.a)*c.v*dt;c.y+=Math.sin(c.a)*c.v*dt;if(pu
 
 /* ---------- состояние ---------- */
 const P={x:137,y:290,car:null,moving:false};
-const G={m:0,stage:0,money:0,t:0,dead:0,pass:0,bump:0,started:false,done:false,last:{x:137,y:290}};
+const G={hold:0,m:0,stage:0,money:0,t:0,dead:0,pass:0,bump:0,started:false,done:false,last:{x:137,y:290}};
 const target=()=>G.stage===0?loc(...MISSIONS[G.m].pick):loc(...HOME);
 let subT;
 function say(t,ms=4800){const s=$('sub');s.textContent=t;s.classList.add('on');clearTimeout(subT);subT=setTimeout(()=>s.classList.remove('on'),ms);}
@@ -338,17 +338,19 @@ function update(dt){
   if(G.pass>0){G.pass-=dt;if(G.pass<=0)nextMission();}
   else{
     const M=MISSIONS[G.m],t=target(),d=Math.hypot(P.x-t.x,P.y-t.y);
+    if(d>=44)G.hold=0;
     if(d<44){
-      if(G.stage===0){G.stage=1;G.last=t;say(M.got,4200);beep(880,.1);beep(1100,.14,'square',.05,.1);}
+      if(M.stay){G.hold+=dt;if(G.hold>=M.secs){G.hold=0;missionPassed();}}
+      else if(G.stage===0){G.stage=1;G.last=t;say(M.got,4200);beep(880,.1);beep(1100,.14,'square',.05,.1);}
       else missionPassed();
     }
-    const goal=G.stage===0?'Забери '+M.emoji+' — '+M.pickLabel:'Отвези '+M.emoji+' — старшему брату';
+    const goal=M.stay?M.goal+' '+M.emoji:G.stage===0?'Забери '+M.emoji+' — '+M.pickLabel:'Отвези '+M.emoji+' — старшему брату';
     const txt=goal+' · '+Math.round(d/10)+' м';
     if(txt!==goalCache){goalCache=txt;$('mGoal').textContent=txt;}
   }
   // подсказка
   let near=false;for(const c of cars)if(Math.hypot(c.x-P.x,c.y-P.y)<70)near=true;
-  const K=TOUCH?'Кнопка 🚗':'E',pr=P.car?K+' — выйти из машины':near?K+' — сесть в машину':'';
+  const K=TOUCH?'Кнопка 🚗':'E',pr=G.hold>0?MISSIONS[G.m].doing+'… '+Math.round(G.hold/MISSIONS[G.m].secs*100)+'%':P.car?K+' — выйти из машины':near?K+' — сесть в машину':'';
   if(pr!==promptCache){promptCache=pr;$('prompt').textContent=pr;}
 }
 
