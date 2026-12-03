@@ -12,7 +12,17 @@ html,body{height:100%;overflow:hidden;background:#12081f;font-family:'Russo One'
 .hidden{display:none!important}
 #title,#end{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;text-align:center;overflow:hidden;background:linear-gradient(180deg,#1a0b3b 0%,#7b2cbf 38%,#ff4fa0 68%,#ffb347 100%)}
 #title{z-index:30}#end{z-index:40}
-#cover,#endImg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:none}
+#slides{position:absolute;inset:0;background:#000}
+#slides img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:62% 40%;opacity:0;transition:opacity 1.1s}
+#slides img:first-child{object-fit:contain;object-position:center}
+#slides img.on{opacity:1}
+#title.art .logo,#title.art .tag,#title.art .cast{display:none}
+#title.art .tc{height:100%;justify-content:flex-end;padding-bottom:7vh}
+#title.art .shade{background:linear-gradient(180deg,rgba(0,0,0,0) 55%,rgba(0,0,0,.75))}
+#endImg{height:min(60vh,560px);width:auto;max-width:86vw;object-fit:contain;border-radius:8px;box-shadow:0 0 40px #ff2e88;display:none}
+#end{overflow-y:auto;overflow-x:hidden}
+#end .et{max-width:92vw}
+#end .tc{flex-direction:row;flex-wrap:wrap;gap:24px;justify-content:center;margin:auto}
 .shade{position:absolute;inset:0;background:linear-gradient(180deg,rgba(10,0,30,.15),rgba(10,0,30,.6))}
 .tc{position:relative;z-index:2;display:flex;flex-direction:column;align-items:center;padding:16px}
 .logo small{display:block;letter-spacing:.35em;font-size:clamp(14px,3.2vmin,28px);text-shadow:0 2px 12px #000}
@@ -59,7 +69,12 @@ html,body{height:100%;overflow:hidden;background:#12081f;font-family:'Russo One'
 <canvas id="game"></canvas>
 
 <div id="title">
-  <img id="cover" alt="">
+  <div id="slides">
+    <img src="assets/s1.webp" class="on" alt="" onload="document.getElementById('title').classList.add('art')" onerror="this.remove()">
+    <img src="assets/s2.webp" alt="" onerror="this.remove()">
+    <img src="assets/s3.webp" alt="" onerror="this.remove()">
+    <img src="assets/s4.webp" alt="" onerror="this.remove()">
+  </div>
   <div class="shade"></div>
   <div class="tc">
     <div class="logo" id="logo"><small>GRAND THEFT AUTO</small><b>VII</b></div>
@@ -85,14 +100,15 @@ html,body{height:100%;overflow:hidden;background:#12081f;font-family:'Russo One'
 </div>
 
 <div id="end" class="hidden">
-  <img id="endImg" alt="">
-  <div class="shade"></div>
   <div class="tc">
-    <h1 id="endH"></h1>
-    <p>GTA 6 подождёт. А GTA 7 у тебя уже есть 😎</p>
-    <p>Прохождение: 100% · Все миссии выполнены</p>
-    <p id="endFrom"></p>
-    <button id="again">ИГРАТЬ СНОВА</button>
+    <img id="endImg" alt="">
+    <div class="et">
+      <h1 id="endH"></h1>
+      <p>GTA 6 подождёт. А GTA 7 у тебя уже есть 😎</p>
+      <p>Прохождение: 100% · Все миссии выполнены</p>
+      <p id="endFrom"></p>
+      <button id="again">ИГРАТЬ СНОВА</button>
+    </div>
   </div>
 </div>
 
@@ -101,7 +117,7 @@ html,body{height:100%;overflow:hidden;background:#12081f;font-family:'Russo One'
 <script>
 /* ================= НАСТРОЙКИ (меняй тут) ================= */
 const CONFIG={
-  name:"БРАТИШКА",            // имя именинника
+  name:"ШАМИЛЬ",              // имя именинника
   from:"От старшего брата",    // подпись в конце
   showLogo:true,               // false — если логотип уже нарисован на обложке
   tagline:"GTA 6 не разрешили? Держи GTA 7 — эксклюзивно для тебя, сегодня!"
@@ -154,7 +170,7 @@ function drawFace(img){fx.clearRect(0,0,64,64);fx.save();fx.beginPath();fx.arc(3
   fx.restore();}
 drawFace(null);
 tryImg('hero',im=>{drawFace(im);const e=$('castImg');e.src=im.src;e.style.display='block';});
-tryImg('cover',im=>{const e=$('cover');e.src=im.src;e.style.display='block';});
+setInterval(()=>{const a=[...document.querySelectorAll('#slides img')];if(a.length<2)return;let i=a.findIndex(x=>x.classList.contains('on'));a[i]&&a[i].classList.remove('on');a[(i+1)%a.length].classList.add('on');},4500);
 tryImg('final',im=>{const e=$('endImg');e.src=im.src;e.style.display='block';});
 
 /* ---------- звук ---------- */
