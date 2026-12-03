@@ -101,6 +101,7 @@ html,body{height:100%;overflow:hidden;background:#12081f;font-family:'Russo One'
     <button id="start">ИГРАТЬ</button>
     <button id="newgame" class="hidden">НОВАЯ ИГРА</button>
     <div class="keys" id="keys"></div>
+    <div class="keys" style="opacity:.55">версия 3 · лабиринт, обувь, шахматы</div>
   </div>
 </div>
 
@@ -184,7 +185,7 @@ $('keys').textContent=TOUCH?'Джойстик слева · кнопка 🚗 с
 if(!CONFIG.showLogo)$('logo').classList.add('hidden');
 
 /* ---------- картинки: assets/cover|hero|final .jpg/.png/.webp ---------- */
-function tryImg(name,ok){const ex=['jpg','png','jpeg','webp'];let i=0;(function next(){if(i>=ex.length)return;const im=new Image();im.onload=()=>ok(im);im.onerror=next;im.src='assets/'+name+'.'+ex[i++];})();}
+function tryImg(name,ok){const ex=['jpg','png','jpeg','webp'];let i=0;(function next(){if(i>=ex.length)return;const im=new Image();im.onload=()=>ok(im);im.onerror=next;im.src='assets/'+name+'.'+ex[i++]+'?v=3';})();}
 const faceC=document.createElement('canvas');faceC.width=faceC.height=64;const fx=faceC.getContext('2d');
 function drawFace(img){fx.clearRect(0,0,64,64);fx.save();fx.beginPath();fx.arc(32,32,32,0,7);fx.clip();
   if(img){const s=Math.min(img.width,img.height);fx.drawImage(img,(img.width-s)/2,(img.height-s)*.2,s,s,0,0,64,64);}
@@ -539,6 +540,7 @@ function render(){
   const k=180/W;mx.clearRect(0,0,180,151);mx.drawImage(world,0,0,180,151);
   mx.strokeStyle='rgba(255,255,255,.5)';mx.lineWidth=1;mx.strokeRect(camx*k,camy*k,vw*k,vh*k);
   if(!G.done){const t=target();mx.fillStyle=G.stage?'#ff4fa0':'#ffd23f';mx.beginPath();mx.arc(t.x*k,t.y*k,5+Math.sin(G.t*6)*1.5,0,7);mx.fill();mx.strokeStyle='#000';mx.stroke();}
+  for(const pt of PORTALS){const q=loc(...pt.at);mx.fillStyle=pt.col;mx.beginPath();mx.arc(q.x*k,q.y*k,4,0,7);mx.fill();mx.strokeStyle='#000';mx.lineWidth=1;mx.stroke();}
   if(cop){mx.fillStyle=Math.sin(G.t*14)>0?'#ff2a2a':'#2a6bff';mx.beginPath();mx.arc(cop.x*k,cop.y*k,4,0,7);mx.fill();}
   mx.fillStyle='#2ee6ff';mx.beginPath();mx.arc(P.x*k,P.y*k,4,0,7);mx.fill();mx.strokeStyle='#fff';mx.lineWidth=2;mx.stroke();
 }
@@ -554,8 +556,8 @@ $('start').onclick=()=>{
   $('title').classList.add('hidden');$('hud').classList.remove('hidden');G.started=true;money();startMission();
 };
 </script>
-<script src="scenes/maze.js"></script>
-<script src="scenes/shop.js"></script>
-<script src="scenes/chess.js"></script>
+<script src="scenes/maze.js?v=3"></script>
+<script src="scenes/shop.js?v=3"></script>
+<script src="scenes/chess.js?v=3"></script>
 </body>
 </html>
