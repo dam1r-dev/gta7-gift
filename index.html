@@ -112,7 +112,6 @@ html,body{height:100%;overflow:hidden;background:#12081f;font-family:'Russo One'
   </div>
 </div>
 
-<audio id="bgm" src="assets/music.mp3" loop preload="auto"></audio>
 
 <script>
 /* ================= НАСТРОЙКИ (меняй тут) ================= */
@@ -177,7 +176,7 @@ tryImg('final',im=>{const e=$('endImg');e.src=im.src;e.style.display='block';});
 let AC,muted=false;
 function beep(f=660,d=.12,t='square',v=.05,delay=0){if(muted)return;try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();const s=AC.currentTime+delay,o=AC.createOscillator(),g=AC.createGain();o.type=t;o.frequency.value=f;g.gain.setValueAtTime(v,s);g.gain.exponentialRampToValueAtTime(.0001,s+d);o.connect(g);g.connect(AC.destination);o.start(s);o.stop(s+d);}catch(e){}}
 const jingle=()=>[523,659,784,1047].forEach((f,i)=>beep(f,.25,'triangle',.08,i*.14));
-$('snd').onclick=()=>{muted=!muted;$('bgm').muted=muted;$('snd').textContent=muted?'🔇':'🔊';};
+$('snd').onclick=()=>{muted=!muted;$('snd').textContent=muted?'🔇':'🔊';};
 
 /* ---------- мир (рисуется один раз) ---------- */
 const world=document.createElement('canvas');world.width=W;world.height=H;
@@ -410,7 +409,6 @@ requestAnimationFrame(loop);
 
 $('start').onclick=()=>{
   $('title').classList.add('hidden');$('hud').classList.remove('hidden');G.started=true;money();startMission();
-  const b=$('bgm');b.volume=.5;b.play().catch(()=>{});
 };
 </script>
 </body>
