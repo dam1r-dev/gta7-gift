@@ -101,7 +101,7 @@ html,body{height:100%;overflow:hidden;background:#12081f;font-family:'Russo One'
     <button id="start">ИГРАТЬ</button>
     <button id="newgame" class="hidden">НОВАЯ ИГРА</button>
     <div class="keys" id="keys"></div>
-    <div class="keys" style="opacity:.55">версия 6 · персонажи, задания и детали города</div>
+    <div class="keys" style="opacity:.55">версия 7 · персонажи, задания и детали города</div>
   </div>
 </div>
 
@@ -185,7 +185,7 @@ $('keys').textContent=TOUCH?'Джойстик слева · кнопка 🚗 с
 if(!CONFIG.showLogo)$('logo').classList.add('hidden');
 
 /* ---------- картинки: assets/cover|hero|final .jpg/.png/.webp ---------- */
-function tryImg(name,ok){const ex=['jpg','png','jpeg','webp'];let i=0;(function next(){if(i>=ex.length)return;const im=new Image();im.onload=()=>ok(im);im.onerror=next;im.src='assets/'+name+'.'+ex[i++]+'?v=6';})();}
+function tryImg(name,ok){const ex=['jpg','png','jpeg','webp'];let i=0;(function next(){if(i>=ex.length)return;const im=new Image();im.onload=()=>ok(im);im.onerror=next;im.src='assets/'+name+'.'+ex[i++]+'?v=7';})();}
 const faceC=document.createElement('canvas');faceC.width=faceC.height=64;const fx=faceC.getContext('2d');
 function drawFace(img){fx.clearRect(0,0,64,64);fx.save();fx.beginPath();fx.arc(32,32,32,0,7);fx.clip();
   if(img){const s=Math.min(img.width,img.height);fx.drawImage(img,(img.width-s)/2,(img.height-s)*.2,s,s,0,0,64,64);}
@@ -581,9 +581,9 @@ $('start').onclick=()=>{
   $('title').classList.add('hidden');$('hud').classList.remove('hidden');G.started=true;money();startMission();
 };
 </script>
-<script src="scenes/maze.js?v=6"></script>
-<script src="scenes/shop.js?v=6"></script>
-<script src="scenes/chess.js?v=6"></script>
-<script src="scenes/npc.js?v=6"></script>
+<script src="scenes/maze.js?v=7"></script>
+<script src="scenes/shop.js?v=7"></script>
+<script src="scenes/chess.js?v=7"></script>
+<script src="scenes/npc.js?v=7"></script>
 </body>
 </html>
