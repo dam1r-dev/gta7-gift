@@ -5,17 +5,17 @@
 const NPCS=[
   {id:'samira',name:'Самира',role:'сестра',emoji:'👧',col:'#ff7eb6',at:[1,3],dy:0},
   {id:'mama',name:'Мама',role:'мама',emoji:'👩',col:'#ffd23f',at:[5,0],dy:80},
-  {id:'kali',name:'Нет Кали',role:'друг',emoji:'😎',col:'#4ee2d6',at:[3,2],dy:0}
+  {id:'kali',name:'Ниеткали',role:'друг',emoji:'😎',col:'#4ee2d6',at:[3,2],dy:0}
 ];
 const QDEF={
   judo:{title:'Дзюдо',reward:1000,steps:[{at:[0,2],emoji:'🥋',label:'Дзюдо',secs:6,doing:'Тренируешься',done:'Тренировка окончена! Сенсей доволен 🥋'}]},
   cucumber:{title:'Огурец',reward:500,steps:[{at:[4,0],emoji:'🥒',label:'Овощи',secs:3,doing:'Ешь огурец',done:'Хрум-хрум! Огурец съеден 🥒'}]},
-  food:{title:'Еда для Нет Кали',reward:1000,steps:[
-    {at:[3,4],emoji:'🍲',label:'Кафе',got:'Еда разогрета 🍲 Неси Нет Кали!'},
-    {npc:'kali',emoji:'🍲',label:'Нет Кали',done:'Нет Кали: Вкуснятина! 🍲'}]},
+  food:{title:'Еда для Ниеткали',reward:1000,steps:[
+    {at:[3,4],emoji:'🍲',label:'Кафе',got:'Еда разогрета 🍲 Неси Ниеткали!'},
+    {npc:'kali',emoji:'🍲',label:'Ниеткали',done:'Ниеткали: Вкуснятина! 🍲'}]},
   fifa:{title:'Включить ФИФУ',reward:1500,steps:[
-    {at:[5,3],emoji:'🎮',label:'PlayStation',got:'PlayStation с ФИФОЙ у тебя 🎮 Неси Нет Кали!'},
-    {npc:'kali',emoji:'🎮',label:'Нет Кали',done:'Нет Кали: ФИФА! Го играть! ⚽'}]}
+    {at:[5,3],emoji:'🎮',label:'PlayStation',got:'PlayStation с ФИФОЙ у тебя 🎮 Неси Ниеткали!'},
+    {npc:'kali',emoji:'🎮',label:'Ниеткали',done:'Ниеткали: ФИФА! Го играть! ⚽'}]}
 };
 
 /* ---------- лица ---------- */
@@ -61,7 +61,7 @@ function kaliTalk(n){
   show(n,'Чё, как дела, мелкий?',['Прикольно!','Нормально, сам как?','Да так, бегаю по городу'],()=>
     show(n,'Прикольно, прикольно. Иди мне кушать согрей и ФИФУ включай!',['Понял, бегу!'],()=>{
       endDlg();G.q.given.kali=1;addQuest('food');addQuest('fifa');
-      say('Новые задания от Нет Кали: 🍲 еда и 🎮 ФИФА',4500);save();
+      say('Новые задания от Ниеткали: 🍲 еда и 🎮 ФИФА',4500);save();
     }));
 }
 
